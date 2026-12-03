@@ -1,0 +1,19 @@
+applications:
+  - name: kafka-gitops-lab
+    namespace: argocd
+    project: default
+    source:
+      repoURL: git@github.com:gianniprocida/kafka-gitops-lab.git
+      targetRevision: main
+      path: argocd/components
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: argocd
+    
+    syncPolicy:
+      syncOptions:
+        - CreateNamespace=true
+        
+      automated:
+        prune: true
+        selfHeal: true
