@@ -1,0 +1,11 @@
+apiVersion: v2
+name: akhq
+description: A Helm chart for AKHQ
+version: 1.0.0
+
+dependencies:
+  - name: akhq
+    version: '*'
+    repository: "https://akhq.io"
+
+    
