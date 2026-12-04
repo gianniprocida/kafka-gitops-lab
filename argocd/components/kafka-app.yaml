@@ -1,0 +1,129 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaNodePool
+metadata:
+  name: controller
+  labels:
+    strimzi.io/cluster: sixgorillas-kafka-cluster
+spec:
+  replicas: 3
+  roles:
+    - controller
+  resources:
+    requests:
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: ephemeral
+        kraftMetadata: shared
+  template:
+    pod: {}
+---
+
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaNodePool
+metadata:
+  name: broker
+  labels:
+    strimzi.io/cluster: sixgorillas-kafka-cluster
+spec:
+  replicas: 3
+  roles:
+    - broker
+  resources:
+    requests:
+      memory: 2Gi
+    limits:
+      memory: 3Gi
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: ephemeral
+        kraftMetadata: shared
+  template:
+    pod: {}
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: Kafka
+metadata:
+  name: sixgorillas-kafka-cluster
+  annotations:
+    strimzi.io/kraft: enabled
+    strimzi.io/node-pools: enabled
+
+  labels:
+    app: kafka
+spec:
+  kafka:
+    version: 4.1.0
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+      - name: tls
+        port: 9093
+        type: internal
+        tls: true
+      # See https://strimzi.io/docs/operators/latest/full/using.html#property-kafka-config-reference
+      # and https://kafka.apache.org/documentation/#brokerconfigs
+    config:
+      # Some of the settings are commented out to reduce memory usage on Minikube.
+      controller.listener.names: "CONTROLPLANE-9090"
+      replica.fetch.max.bytes: 15000000
+      offsets.topic.replication.factor: 3
+      transaction.state.log.replication.factor: 3
+      transaction.state.log.min.isr: 2
+      default.replication.factor: 3
+      min.insync.replicas: 2
+      fetch.max.bytes: 15000000
+      message.max.bytes: 15000000
+      producer.max.request.size: 15000000
+      max.request.size: 15000000
+      consumer.max.partition.fetch.bytes: 15000000
+      max.partition.fetch.bytes: 15000000
+      log.cleanup.policy: "delete"
+      log.retention.ms: 604800000
+      offset.flush.timeout_ms: 60000
+      offset.flush.interval_ms: 5000
+      max.batch.size: 2048 # default 2048
+      max.queue.size: 8192 # default 8192
+      auto.create.topics.enable: "true"
+      compression.type: gzip
+      sasl.mechanism.controller.protocol: PLAINTEXT
+      sasl.mechanism.inter.broker.protocol: PLAINTEXT
+      num.partitions: 9
+    # Large values, as it takes quite some time for Kafka to be available
+    readinessProbe:
+      initialDelaySeconds: 240
+      timeoutSeconds: 60
+    livenessProbe:
+      initialDelaySeconds: 120
+      timeoutSeconds: 30
+    metricsConfig:
+      type: jmxPrometheusExporter
+      valueFrom:
+        configMapKeyRef:
+          name: kafka-metrics
+          key: kafka-metrics-config.yml
+    template:
+      kafkaContainer:
+        securityContext:
+          privileged: true
+          runAsNonRoot: false
+          runAsUser: 0
+      pod:
+        securityContext:
+          runAsUser: 1001
+          runAsGroup: 1001
+          fsGroup: 1001
+        metadata:
+          annotations:
+            prometheus.io/scrape: "true"
+            prometheus.io/port: "9404"
+            prometheus.io/schema: "http"
+            prometheus.io/path: "/metrics"
