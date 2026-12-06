@@ -1,43 +1,19 @@
 apiVersion: kafka.strimzi.io/v1beta2
 kind: KafkaNodePool
 metadata:
-  name: controller
+  name: combined
   labels:
     strimzi.io/cluster: gp-kafka-cluster
 spec:
-  replicas: 3
+  replicas: 1
   roles:
     - controller
+    - broker
   resources:
     requests:
       memory: 1Gi
     limits:
       memory: 2Gi
-  storage:
-    type: jbod
-    volumes:
-      - id: 0
-        type: ephemeral
-        kraftMetadata: shared
-  template:
-    pod: {}
----
-
-apiVersion: kafka.strimzi.io/v1beta2
-kind: KafkaNodePool
-metadata:
-  name: broker
-  labels:
-    strimzi.io/cluster: gp-kafka-cluster
-spec:
-  replicas: 3
-  roles:
-    - broker
-  resources:
-    requests:
-      memory: 2Gi
-    limits:
-      memory: 3Gi
   storage:
     type: jbod
     volumes:
@@ -74,11 +50,11 @@ spec:
       # Some of the settings are commented out to reduce memory usage on Minikube.
       controller.listener.names: "CONTROLPLANE-9090"
       replica.fetch.max.bytes: 15000000
-      offsets.topic.replication.factor: 3
-      transaction.state.log.replication.factor: 3
-      transaction.state.log.min.isr: 2
-      default.replication.factor: 3
-      min.insync.replicas: 2
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
       fetch.max.bytes: 15000000
       message.max.bytes: 15000000
       producer.max.request.size: 15000000
