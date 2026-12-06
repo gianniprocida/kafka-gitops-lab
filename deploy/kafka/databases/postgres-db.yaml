@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-fake-data
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-fake-data
+  template:
+    metadata:
+      labels:
+        app: postgres-fake-data
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          value: "postgres"
+        - name: POSTGRES_PASSWORD
+          value: "jdbc"
+        - name: POSTGRES_DB
+          value: "videogames"
+        volumeMounts:
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d/
+      volumes:
+      - name: init-script
+        configMap:
+          name: postgres-init-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-fake-data
+spec:
+  selector:
+    app: postgres-fake-data
+  ports:
+    - port: 5432
+      targetPort: 5432

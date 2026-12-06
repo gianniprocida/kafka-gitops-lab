@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kafka
+resources:
+  - kafka-metrics-config.yml
+  - databases/mysql-init-script.yaml
+  - databases/postgres-db.yaml
+  - databases/postgres-init-script.yaml
+  - databases/sample-data-db.yaml
+  - gp-kafka-ephemeral-local.yaml
+  - kafka-debug.yaml
+

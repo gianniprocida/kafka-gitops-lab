@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: null
+  labels:
+    app: sample-data-db
+  name: sample-data-db
+spec:
+  ports:
+  - port: 3306
+    protocol: TCP
+    targetPort: 3306
+  selector:
+    app: sample-data-db
+status:
+  loadBalancer: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: sample-data-db
+  name: sample-data-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-data-db
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: sample-data-db
+    spec:
+      volumes:
+       - name: my-sql-dump
+         configMap: 
+           name: mysql-init-script
+      containers:
+      - image: mysql:8.0
+        name: mysql
+        env: 
+        - name: MYSQL_ROOT_PASSWORD
+          value: mysql
+        - name: MYSQL_DATABASE
+          value: sampledata
+        ports:
+        - containerPort: 3306
+        volumeMounts: 
+          - name: my-sql-dump
+            mountPath: /docker-entrypoint-initdb.d  
+        resources: {}
