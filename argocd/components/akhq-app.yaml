@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: akhq-app
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: git@github.com:gianniprocida/kafka-gitops-lab.git
+      path: deploy/akhq
+      targetRevision: main
+      helm:
+        valueFiles:
+         - values.yaml
+    - repoURL: git@github.com:gianniprocida/kafka-gitops-lab.git
+      path: deploy/akhq/secret
+      targetRevision: main  
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kafka
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      prune: true
+      selfHeal: true
+
