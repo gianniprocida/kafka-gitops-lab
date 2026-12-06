@@ -6,4 +6,4 @@
 *.tfvars
 *.tfvars.json
 /cluster-1-config
-/.DS_Store
+.DS_Store
