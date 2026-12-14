@@ -1,0 +1,25 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnect
+metadata:
+  name: gp-connect-cluster
+  annotations:
+    strimzi.io/use-connector-resources: "true"
+spec:
+  version: 4.1.0
+  replicas: 1
+  bootstrapServers: gp-kafka-cluster-kafka-bootstrap:9092
+  image: kafka-gitops-lab-connect:0.1.0
+
+  groupId: gp-connect-cluster
+  configStorageTopic: gp-connect-cluster-configs
+  offsetStorageTopic: gp-connect-cluster-offsets
+  statusStorageTopic: gp-connect-cluster-status
+
+  config:
+    config.storage.replication.factor: 1
+    offset.storage.replication.factor: 1
+    status.storage.replication.factor: 1
+    key.converter: org.apache.kafka.connect.json.JsonConverter
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    key.converter.schemas.enable: true
+    value.converter.schemas.enable: true
