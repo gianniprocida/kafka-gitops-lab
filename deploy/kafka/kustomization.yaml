@@ -8,4 +8,4 @@ resources:
   - gp-kafka-ephemeral-local.yaml
   - kafka-debug.yaml
   - databases/mysql-init-script.yaml
-  - databases/mysql-db.yaml
+  - databases/sample-data-db.yaml
