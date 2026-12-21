@@ -62,7 +62,7 @@ akhq:
             bootstrap.servers: gp-kafka-cluster-kafka-bootstrap:9092
           connect:
             - name: "connect"
-              url: "http://gp-kafka-connect-api:8083"
+              url: "http://gp-connect-cluster-connect-api:8083"
     micronaut:
       security:
         enabled: true
