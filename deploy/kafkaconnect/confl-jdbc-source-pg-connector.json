@@ -1,0 +1,19 @@
+{
+  "name": "confl-jdbc-source-pg-con1",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:postgresql://postgres-fake-data:5432/videogames",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "tasks.max": "2",
+    "key.converter.schemas.enable": "true",
+    "value.converter.schemas.enable": "true",
+    "connection.user": "postgres",
+    "connection.password": "jdbc",
+    "mode": "incrementing",
+    "incrementing.column.name": "id",
+    "topic.prefix": "confluent-jdbc-test-",
+    "table.whitelist": "publisher,details",
+    "schema.pattern": "public"
+  }
+}
