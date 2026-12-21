@@ -3,8 +3,8 @@ kind: Kustomization
 namespace: kafka
 resources:
   - kafka-metrics-config.yml
-#  - databases/postgres-db.yaml
-#  - databases/postgres-init-script.yaml
+  - databases/postgres-db.yaml
+  - databases/postgres-init-script.yaml
   - gp-kafka-ephemeral-local.yaml
   - kafka-debug.yaml
   - databases/mysql-init-script.yaml
